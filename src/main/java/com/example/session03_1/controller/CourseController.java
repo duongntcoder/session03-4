@@ -22,67 +22,86 @@ public class CourseController {
     @GetMapping
     public ResponseEntity<ApiResponse<List<Course>>> getAllCourses() {
 
-        List<Course> courses = courseService.getAllCourses();
-
-        ApiResponse<List<Course>> response =
-                new ApiResponse<>(true, "Get all courses successfully", courses);
-
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Course>> getCourseById(@PathVariable int id) {
-
-        Course course = courseService.getCourseById(id);
-
-        if (course == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Course not found", null));
-        }
-
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Course found", course)
+                new ApiResponse<>(true,
+                        "Get all courses successfully",
+                        courseService.getAllCourses())
         );
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<?>> getCourseById(@PathVariable int id) {
+
+        try {
+
+            return ResponseEntity.ok(
+                    new ApiResponse<>(true,
+                            "Course found",
+                            courseService.getCourseById(id))
+            );
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false,
+                            e.getMessage(),
+                            null));
+        }
+    }
+
     @PostMapping
-    public ResponseEntity<ApiResponse<Course>> createCourse(@RequestBody Course course) {
+    public ResponseEntity<ApiResponse<Course>> createCourse(
+            @RequestBody Course course) {
 
         Course created = courseService.createCourse(course);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ApiResponse<>(true, "Course created successfully", created));
+                .body(new ApiResponse<>(true,
+                        "Course created successfully",
+                        created));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<Course>> updateCourse(
+    public ResponseEntity<ApiResponse<?>> updateCourse(
             @PathVariable int id,
             @RequestBody Course course) {
 
-        Course updated = courseService.updateCourse(id, course);
+        try {
 
-        if (updated == null) {
+            return ResponseEntity.ok(
+                    new ApiResponse<>(true,
+                            "Course updated successfully",
+                            courseService.updateCourse(id, course))
+            );
+
+        } catch (RuntimeException e) {
+
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Course not found", null));
+                    .body(new ApiResponse<>(false,
+                            e.getMessage(),
+                            null));
         }
-
-        return ResponseEntity.ok(
-                new ApiResponse<>(true, "Course updated successfully", updated)
-        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Course>> deleteCourse(@PathVariable int id) {
+    public ResponseEntity<ApiResponse<?>> deleteCourse(
+            @PathVariable int id) {
 
-        Course deleted = courseService.deleteCourseById(id);
+        try {
 
-        if (deleted == null) {
+            return ResponseEntity.ok(
+                    new ApiResponse<>(true,
+                            "Course deleted successfully",
+                            courseService.deleteCourseById(id))
+            );
+
+        } catch (RuntimeException e) {
+
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Course not found", null));
+                    .body(new ApiResponse<>(false,
+                            e.getMessage(),
+                            null));
         }
-
-        return ResponseEntity.ok(
-                new ApiResponse<>(true, "Course deleted successfully", deleted)
-        );
     }
+
 }

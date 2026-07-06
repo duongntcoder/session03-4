@@ -20,7 +20,8 @@ public class EnrollmentService {
     }
 
     public Enrollment getEnrollmentById(int id) {
-        return enrollmentRepository.findById(id);
+        return enrollmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
     }
 
     public Enrollment createEnrollment(Enrollment enrollment) {

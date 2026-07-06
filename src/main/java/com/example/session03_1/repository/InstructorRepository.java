@@ -2,7 +2,7 @@ package com.example.session03_1.repository;
 
 import com.example.session03_1.model.Instructor;
 import org.springframework.stereotype.Repository;
-
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,13 +20,12 @@ public class InstructorRepository {
         return instructors;
     }
 
-    public Instructor findById(int id) {
-        for (Instructor instructor : instructors) {
-            if (instructor.getId() == id) {
-                return instructor;
-            }
-        }
-        return null;
+    public Optional<Instructor> findById(int id) {
+
+        return instructors.stream()
+                .filter(instructor -> instructor.getId() == id)
+                .findFirst();
+
     }
 
     public Instructor create(Instructor instructor) {
@@ -36,11 +35,9 @@ public class InstructorRepository {
 
     public Instructor update(int id, Instructor newInstructor) {
 
-        Instructor instructor = findById(id);
-
-        if (instructor == null) {
-            return null;
-        }
+        Instructor instructor = findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Instructor not found"));
 
         instructor.setName(newInstructor.getName());
         instructor.setEmail(newInstructor.getEmail());
@@ -50,11 +47,11 @@ public class InstructorRepository {
 
     public Instructor deleteById(int id) {
 
-        Instructor instructor = findById(id);
+        Instructor instructor = findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Instructor not found"));
 
-        if (instructor != null) {
-            instructors.remove(instructor);
-        }
+        instructors.remove(instructor);
 
         return instructor;
     }

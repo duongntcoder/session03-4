@@ -20,7 +20,8 @@ public class InstructorService {
     }
 
     public Instructor getInstructorById(int id) {
-        return instructorRepository.findById(id);
+        return instructorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found"));
     }
 
     public Instructor createInstructor(Instructor instructor) {

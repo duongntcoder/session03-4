@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class CourseRepository {
@@ -20,13 +21,10 @@ public class CourseRepository {
         return courses;
     }
 
-    public Course findById(int id) {
-        for (Course course : courses) {
-            if (course.getId() == id) {
-                return course;
-            }
-        }
-        return null;
+    public Optional<Course> findById(int id) {
+        return courses.stream()
+                .filter(c -> c.getId() == id)
+                .findFirst();
     }
 
     public Course create(Course course) {
@@ -36,11 +34,8 @@ public class CourseRepository {
 
     public Course update(int id, Course newCourse) {
 
-        Course course = findById(id);
-
-        if (course == null) {
-            return null;
-        }
+        Course course = findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
 
         course.setTitle(newCourse.getTitle());
         course.setStatus(newCourse.getStatus());
@@ -51,11 +46,10 @@ public class CourseRepository {
 
     public Course deleteById(int id) {
 
-        Course course = findById(id);
+        Course course = findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
 
-        if (course != null) {
-            courses.remove(course);
-        }
+        courses.remove(course);
 
         return course;
     }
